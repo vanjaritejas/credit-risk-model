@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# Raw data is downloaded by scripts/download_data.py (CC BY 4.0, ~5 MB).
+data/raw/

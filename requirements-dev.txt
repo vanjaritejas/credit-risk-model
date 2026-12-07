@@ -1,0 +1,3 @@
+-r requirements.txt
+xlrd==2.0.2      # only to read the original .xls during download
+pytest==9.2.0
