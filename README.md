@@ -5,6 +5,8 @@ decision threshold by **business cost**, explain each decision with **SHAP**,
 and **audit the model for bias**. It includes a small Streamlit app that scores
 one applicant.
 
+**Code:** <https://github.com/vanjaritejas/credit-risk-model>
+
 > Educational / portfolio project. It is not financial advice and not a real
 > lending system.
 
