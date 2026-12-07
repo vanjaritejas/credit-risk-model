@@ -5,6 +5,10 @@ decision threshold by **business cost**, explain each decision with **SHAP**,
 and **audit the model for bias**. It includes a small Streamlit app that scores
 one applicant.
 
+<a href="https://credit-risk-model07.streamlit.app"><img alt="Open the live web app" src="https://static.streamlit.io/badges/streamlit_badge_black_white.svg" height="32"></a>
+
+**👉 Try it now: [credit-risk-model07.streamlit.app](https://credit-risk-model07.streamlit.app)**. Nothing to install: load an example client or type in 6 months of account history, and see the default risk, the decision and the main reasons.
+
 **Code:** <https://github.com/vanjaritejas/credit-risk-model>
 
 > Educational / portfolio project. It is not financial advice and not a real
@@ -267,6 +271,8 @@ The training run is reproducible: the fixed seed (42) gives the same numbers
 every time.
 
 ### Deploy to Streamlit Community Cloud
+
+**Live version: [credit-risk-model07.streamlit.app](https://credit-risk-model07.streamlit.app)** (free hosting; if nobody has used it for a while it can take about 30 seconds to wake up).
 
 The trained model (`models/credit_risk_bundle.joblib`, ~200 KB) is committed,
 so the app does not need the raw data. On share.streamlit.io choose this repo,
