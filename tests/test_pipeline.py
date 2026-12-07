@@ -65,3 +65,38 @@ def test_bundle_scores_examples_in_order():
     X = add_features(pd.DataFrame(list(b["examples"].values())))[b["features"]]
     p = b["model"].predict_proba(X)[:, 1]
     assert all(a < b for a, b in zip(p, p[1:]))   # queue is sorted by risk
+
+
+# --- plain-language layer -------------------------------------------------
+from creditrisk.simple import answers_to_row, risk_band, what_ifs  # noqa: E402
+
+
+def test_answers_to_row_shapes_history():
+    row = answers_to_row(limit=100_000, bill=40_000, paid=2_000, last_month="2+ months late",
+                         late_count=3, education=2)
+    assert set(config.RAW_INPUT_COLS) <= set(row)
+    pays = [row[f"PAY_{m}"] for m in range(1, 7)]
+    assert pays[0] == 2 and sum(p >= 1 for p in pays) == 3      # 3 late months in total
+    assert all(row[f"BILL_AMT{m}"] == 40_000 for m in range(1, 7))
+
+
+def test_late_last_month_counts_as_late():
+    row = answers_to_row(limit=50_000, bill=10_000, paid=500, last_month="1 month late",
+                         late_count=0, education=1)
+    assert sum(row[f"PAY_{m}"] >= 1 for m in range(1, 7)) == 1
+
+
+def test_risk_band_cutoffs():
+    assert risk_band(0.05, 0.16) == "Low"
+    assert risk_band(0.20, 0.16) == "Medium"
+    assert risk_band(0.50, 0.16) == "High"
+
+
+def test_what_ifs_only_lists_applicable_changes():
+    calls = []
+    score = lambda row: calls.append(row) or 0.1   # noqa: E731
+    a = dict(limit=100_000, bill=10_000, paid=10_000, last_month="Paid in full", late_count=0, education=1)
+    assert what_ifs(a, score) == []                 # nothing to improve
+    a2 = {**a, "paid": 1_000, "last_month": "1 month late", "late_count": 1}
+    names = [w["change"] for w in what_ifs(a2, score)]
+    assert "no late payments" in names and "the full bill paid each month" in names

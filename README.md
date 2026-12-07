@@ -11,24 +11,35 @@ one applicant.
 
 **Code:** <https://github.com/vanjaritejas/credit-risk-model>
 
-### The app: RiskLens underwriting console
+### The app: RiskLens
 
-A demo credit-line review console (RiskLens is a fictional bank). Pick a case
-from the application queue, edit the 6-month statement history, and the model
-returns a probability of default, a risk grade (A–E), an
-**approve / refer to underwriter / decline** recommendation, the expected loss,
-and reason codes explained with SHAP. Two more tabs show model performance and
-the fairness audit with a model card. A link like `?case=APP-68120` opens one case directly.
+The app has two pages (RiskLens is a fictional demo brand):
+
+1. **Check risk** (home), for anyone. Answer six plain questions (credit limit, usual bill, usual
+   payment, how last month's bill was paid, number of late payments, education). The app shows
+   **Low / Medium / High risk** as "about N in 100 accounts like this miss next month's payment",
+   gives one main reason, lists what raises and lowers the risk, and shows how the estimate would
+   change (for example, with no late payments). The hero animation shows the flow in 9 seconds.
+   Technical detail is kept in an optional "How it works" section.
+2. **Underwriter console**, for experts. A month-by-month review with risk grades A–E,
+   approve / refer / decline, reason codes, SHAP charts, model metrics and the fairness audit.
+   A link like `/console?case=APP-68120` opens one case directly.
+
+![RiskLens home page](docs/screenshots/home_desktop.png)
+
+<details><summary>Mobile, hero animation frames and the underwriter console</summary>
+
+![mobile](docs/screenshots/home_mobile.png)
+![hero animation frames](docs/screenshots/hero_animation_frames.png)
 
 | Approve (grade A, 3.0%) | Decline (grade E, 80.0%) |
 |---|---|
 | ![approve case](docs/screenshots/review_APP-174865.png) | ![decline case](docs/screenshots/review_APP-68120.png) |
 
-<details><summary>Refer to underwriter (grade D, 25.0%)</summary>
-
-![refer case](docs/screenshots/review_APP-133425.png)
-
 </details>
+
+The simple form turns six answers into the model's 6-month history by assuming the bill and payment
+were similar each month (`src/creditrisk/simple.py`). Design decisions are in [DESIGN.md](DESIGN.md).
 
 > Educational / portfolio project. It is not financial advice and not a real
 > lending system.
@@ -311,8 +322,11 @@ src/creditrisk/
   evaluate.py              ROC/PR-AUC, calibration, cost, threshold choice, bootstrap CIs
   explain.py               SHAP
   fairness.py              group metrics, disparate impact
+  simple.py                six plain answers -> model inputs, plain-language reasons, what-ifs
   eda.py, figures.py       charts
-app/streamlit_app.py       score one applicant
+app/streamlit_app.py       entry point: top navigation between the two pages
+app/home.py                simple risk check for non-technical users
+app/console.py             underwriter console (expert view)
 reports/metrics.json       every number in this README
 reports/figures/           every chart in this README
 tests/                     unit tests

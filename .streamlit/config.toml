@@ -4,11 +4,12 @@ gatherUsageStats = false
 [client]
 toolbarMode = "minimal"
 
-# Light, calm "banking" theme: navy brand colour on soft grey-blue surfaces.
+# Calm consumer-fintech theme (see DESIGN.md): warm off-white page,
+# dark ink text, one green action colour.
 [theme]
 base = "light"
-primaryColor = "#1d4ed8"
-backgroundColor = "#f4f6fa"
+primaryColor = "#0b6e4f"
+backgroundColor = "#f7f6f2"
 secondaryBackgroundColor = "#ffffff"
-textColor = "#0f172a"
+textColor = "#0e1a2b"
 font = "sans serif"
