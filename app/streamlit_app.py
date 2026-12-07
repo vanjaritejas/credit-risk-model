@@ -99,11 +99,11 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 .decision.refer   { background: #fff6e0; color: #7a4d00; border-color: #fbb315; }
 .decision.decline { background: #fdecec; color: #a51f20; border-color: #dc3c3d; }
 
-.kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
-.kpi-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 6px; }
+.kpi-grid.four { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .kpi { background: #f8fafc; border: 1px solid #e3e8f0; border-radius: 12px; padding: 10px 12px; }
 .kpi .lbl { color: #64748b; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
-.kpi .val { font-size: 1.25rem; font-weight: 650; color: #0f172a; margin-top: 2px; }
+.kpi .val { font-size: clamp(1.02rem, 1.5vw, 1.25rem); font-weight: 650; color: #0f172a; margin-top: 2px; white-space: nowrap; }
 .kpi .sub { color: #94a3b8; font-size: .72rem; }
 
 .reason { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid #eef2f7; font-size: .9rem; color: #0f172a; }
@@ -520,7 +520,7 @@ with tab_gov:
             f"<div class='val'>{v['disparate_impact_ratio']:.2f}</div>"
             f"<div class='sub'>{'✓ above' if v['disparate_impact_ratio'] >= 0.8 else '✕ below'} 0.80 four-fifths rule · "
             f"FPR gap {100 * v['fpr_gap']:.1f} pts</div></div>" for k, v in fair.items())
-        st.markdown(f"<div class='kpi-grid' style='grid-template-columns:repeat(3,minmax(0,1fr))'>{tiles}</div>",
+        st.markdown(f"<div class='kpi-grid' style='grid-template-columns:repeat(auto-fit,minmax(220px,1fr))'>{tiles}</div>",
                     unsafe_allow_html=True)
         st.write("")
         rows = [{"Attribute": names[k], "Group": r["group"], "Clients": r["n"],
