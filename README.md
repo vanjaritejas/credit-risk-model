@@ -11,6 +11,25 @@ one applicant.
 
 **Code:** <https://github.com/vanjaritejas/credit-risk-model>
 
+### The app: RiskLens underwriting console
+
+A demo credit-line review console (RiskLens is a fictional bank). Pick a case
+from the application queue, edit the 6-month statement history, and the model
+returns a probability of default, a risk grade (A–E), an
+**approve / refer to underwriter / decline** recommendation, the expected loss,
+and reason codes explained with SHAP. Two more tabs show model performance and
+the fairness audit with a model card. A link like `?case=APP-68120` opens one case directly.
+
+| Approve (grade A, 3.0%) | Decline (grade E, 80.0%) |
+|---|---|
+| ![approve case](docs/screenshots/review_APP-174865.png) | ![decline case](docs/screenshots/review_APP-68120.png) |
+
+<details><summary>Refer to underwriter (grade D, 25.0%)</summary>
+
+![refer case](docs/screenshots/review_APP-133425.png)
+
+</details>
+
 > Educational / portfolio project. It is not financial advice and not a real
 > lending system.
 

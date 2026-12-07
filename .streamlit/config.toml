@@ -1,2 +1,14 @@
 [browser]
 gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+# Light, calm "banking" theme: navy brand colour on soft grey-blue surfaces.
+[theme]
+base = "light"
+primaryColor = "#1d4ed8"
+backgroundColor = "#f4f6fa"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#0f172a"
+font = "sans serif"

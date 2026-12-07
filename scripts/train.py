@@ -97,11 +97,12 @@ def main() -> int:
     # --- Save everything -------------------------------------------------
     config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
     test_feat_scores = test_scores["XGBoost"]
-    examples = {
-        "Low-risk example": test.iloc[int(np.argmin(test_feat_scores))][config.RAW_INPUT_COLS].to_dict(),
-        "Medium-risk example": test.iloc[int(np.argmin(np.abs(test_feat_scores - 0.30)))][config.RAW_INPUT_COLS].to_dict(),
-        "High-risk example": test.iloc[int(np.argmax(test_feat_scores))][config.RAW_INPUT_COLS].to_dict(),
-    }
+    # A small "application queue" for the app: real test-set clients spread
+    # across the risk range (sorted from lowest to highest predicted risk).
+    examples = {}
+    for target in [0.03, 0.08, 0.13, 0.25, 0.45, 0.80]:
+        i = int(np.argmin(np.abs(test_feat_scores - target)))
+        examples[f"APP-{30417 + 37 * i}"] = test.iloc[i][config.RAW_INPUT_COLS].to_dict()
     bundle = {
         "model": xgb,
         "baseline": logit,

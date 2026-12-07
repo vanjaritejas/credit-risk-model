@@ -64,4 +64,4 @@ def test_bundle_scores_examples_in_order():
     b = joblib.load(config.MODEL_BUNDLE)
     X = add_features(pd.DataFrame(list(b["examples"].values())))[b["features"]]
     p = b["model"].predict_proba(X)[:, 1]
-    assert p[0] < p[1] < p[2]          # low < medium < high
+    assert all(a < b for a, b in zip(p, p[1:]))   # queue is sorted by risk
