@@ -11,7 +11,7 @@ from .evaluate import calibration_points, cost_curve
 from .plotting import AQUA, BLUE, GRAY, LABEL_BOX, MODEL_COLORS, ORANGE, TEXT_2, apply_style, save
 
 
-def roc_pr(y_true, scores: dict, metrics: dict):
+def roc_pr(y_true, scores: dict, metrics: dict, filename="roc_pr_curves.png"):
     apply_style()
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4.2))
     for name, s in scores.items():
@@ -29,21 +29,21 @@ def roc_pr(y_true, scores: dict, metrics: dict):
     a2.set(xlabel="recall (defaults caught)", ylabel="precision (rejections that were right)",
            title="Precision–recall curve (test set)", ylim=(0, 1))
     a1.legend(loc="lower right"); a2.legend(loc="upper right")
-    save(fig, config.FIGURES_DIR / "roc_pr_curves.png")
+    save(fig, config.FIGURES_DIR / filename)
 
 
-def calibration(y_true, scores: dict):
+def calibration(y_true, scores: dict, filename="calibration.png", n_bins=10):
     apply_style()
     fig, ax = plt.subplots(figsize=(5, 4.6))
     ax.plot([0, 1], [0, 1], color=GRAY, lw=1, ls="--", label="perfect calibration")
     for name, s in scores.items():
-        mp, fp = calibration_points(y_true, s)
+        mp, fp = calibration_points(y_true, s, n_bins=n_bins)
         ax.plot(mp, fp, color=MODEL_COLORS[name], marker="o", ms=5,
                 markeredgecolor="white", markeredgewidth=1.5, label=name)
     ax.set(xlabel="predicted probability of default", ylabel="actual default rate",
-           title="Calibration (test set, 10 equal-size bins)", xlim=(0, 1), ylim=(0, 1))
+           title=f"Calibration (test set, {n_bins} equal-size bins)", xlim=(0, 1), ylim=(0, 1))
     ax.legend(loc="upper left")
-    save(fig, config.FIGURES_DIR / "calibration.png")
+    save(fig, config.FIGURES_DIR / filename)
 
 
 def cost(y_val, s_val, threshold):
@@ -62,11 +62,11 @@ def cost(y_val, s_val, threshold):
     save(fig, config.FIGURES_DIR / "cost_vs_threshold.png")
 
 
-def fairness(audit: dict):
+def fairness(audit: dict, filename="fairness_by_group.png"):
     """Approval rate and false-rejection rate (FPR) per group, one panel per attribute."""
     apply_style()
-    fig, axes = plt.subplots(1, 3, figsize=(12, 3.8), sharey=True)
-    titles = {"sex": "Sex", "marriage": "Marital status", "age_band": "Age"}
+    fig, axes = plt.subplots(1, len(audit), figsize=(4 * len(audit), 3.8), sharey=True)
+    titles = {"sex": "Sex", "marriage": "Marital status", "age_band": "Age", "foreign_worker": "Foreign worker"}
     for ax, (attr, res) in zip(axes, audit.items()):
         rows = res["table"]
         x = np.arange(len(rows))
@@ -87,4 +87,4 @@ def fairness(audit: dict):
     axes[0].legend(loc="upper left", bbox_to_anchor=(0, -0.22), ncol=2)
     fig.suptitle("Fairness check on the test set (XGBoost at the chosen threshold)",
                  x=0.01, y=1.06, ha="left", fontweight="bold")
-    save(fig, config.FIGURES_DIR / "fairness_by_group.png")
+    save(fig, config.FIGURES_DIR / filename)

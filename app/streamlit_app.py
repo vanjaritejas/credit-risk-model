@@ -1,8 +1,9 @@
 """RiskLens web app entry point (Streamlit Community Cloud main file).
 
-Two pages:
-* Check risk        - simple guided check for anyone (home.py)
-* Underwriter console - the detailed expert view (console.py)
+Three pages:
+* Credit card · Taiwan    - simple guided check for anyone (home.py)
+* Personal loan · Germany - the same check on a second market (germany.py)
+* Underwriter console     - the detailed expert view (console.py)
 
 Run locally:
     streamlit run app/streamlit_app.py
@@ -15,7 +16,8 @@ st.set_page_config(page_title="RiskLens · Credit card risk check", page_icon=":
 
 nav = st.navigation(
     [
-        st.Page("home.py", title="Check risk", default=True),
+        st.Page("home.py", title="Credit card · Taiwan", default=True),
+        st.Page("germany.py", title="Personal loan · Germany", url_path="germany"),
         st.Page("console.py", title="Underwriter console", url_path="console"),
     ],
     position="top",

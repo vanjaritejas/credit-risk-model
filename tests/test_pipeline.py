@@ -100,3 +100,34 @@ def test_what_ifs_only_lists_applicable_changes():
     a2 = {**a, "paid": 1_000, "last_month": "1 month late", "late_count": 1}
     names = [w["change"] for w in what_ifs(a2, score)]
     assert "no late payments" in names and "the full bill paid each month" in names
+
+
+# --- second market: German credit ----------------------------------------
+from creditrisk import german as G  # noqa: E402
+
+
+@pytest.mark.skipif(not G.RAW.exists(), reason="run scripts/download_german.py first")
+def test_german_load_decodes_codes():
+    df = G.load()
+    assert len(df) == 1000 and df[G.TARGET].mean() == pytest.approx(0.30)
+    assert not df[G.CATEGORICAL].isna().any().any()       # every code has a label
+    assert set(df["sex"]) == {"male", "female"}
+    assert not set(G.SENSITIVE) & set(G.FEATURES)           # protected fields are not inputs
+
+
+def test_german_phrases_are_plain_text():
+    row = pd.Series({"checking": "below 0 DM", "duration_months": 18.0, "amount": 9000.0,
+                     "housing": "own", "savings": "unknown / none"})
+    assert G.phrase("checking", row).startswith("an overdrawn")
+    assert G.phrase("duration_months", row) == "a loan length of 18 months"
+    assert G.phrase("housing", row) == "owns their home"
+    assert G.phrase("savings", row) == "no known savings"
+
+
+@pytest.mark.skipif(not G.BUNDLE.exists(), reason="run scripts/train_german.py first")
+def test_german_bundle_orders_examples():
+    import joblib
+    b = joblib.load(G.BUNDLE)
+    X = G.add_features(pd.DataFrame(list(b["examples"].values())))[G.FEATURES]
+    p = b["model"].predict_proba(X)[:, 1]
+    assert all(a < c for a, c in zip(p, p[1:]))

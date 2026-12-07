@@ -13,7 +13,7 @@ one applicant.
 
 ### The app: RiskLens
 
-The app has two pages (RiskLens is a fictional demo brand):
+The app has three pages (RiskLens is a fictional demo brand):
 
 1. **Check risk** (home), for anyone. Answer six plain questions (credit limit, usual bill, usual
    payment, how last month's bill was paid, number of late payments, education). The app shows
@@ -21,7 +21,8 @@ The app has two pages (RiskLens is a fictional demo brand):
    gives one main reason, lists what raises and lowers the risk, and shows how the estimate would
    change (for example, with no late payments). The hero animation shows the flow in 9 seconds.
    Technical detail is kept in an optional "How it works" section.
-2. **Underwriter console**, for experts. A month-by-month review with risk grades A–E,
+2. **Personal loan · Germany**: the same simple check on a second market (see section 8).
+3. **Underwriter console**, for experts. A month-by-month review with risk grades A–E,
    approve / refer / decline, reason codes, SHAP charts, model metrics and the fairness audit.
    A link like `/console?case=APP-68120` opens one case directly.
 
@@ -269,7 +270,59 @@ What this shows:
 
 ---
 
-## 8. Limitations
+## 8. Second market: Germany (personal loans)
+
+The Taiwan data covers one bank, one country and one year. To test the same method on a second
+market, the project also trains a model on the **UCI Statlog German Credit** data
+(Hofmann, 1994, CC BY 4.0, no login): 1,000 personal-loan applicants from a German bank, of whom
+**30%** were labelled bad credit risks. Amounts are in Deutsche Mark (DM). The two datasets have
+different questions, so each market has its own model and its own page in the app.
+
+The method follows the same rules:
+* Sex/marital status, age and "foreign worker" are **not** inputs; they are used only for the audit.
+* The cost rule comes from the dataset's own cost matrix: approving a bad loan costs **5**, turning
+  down a good one costs **1** (the same 5:1 as the Taiwan model).
+* The data is small, so the split is 80/20. On the 800 training applicants, 5-fold cross-validation
+  tunes XGBoost (depth 3, 300 trees) and chooses each cut-off from out-of-fold predictions. The
+  200 test applicants are used once.
+
+| Test set (200 applicants) | Logistic regression | **XGBoost** |
+|---|---|---|
+| ROC-AUC (95% bootstrap CI) | 0.783 (0.70–0.85) | **0.806 (0.73–0.88)** |
+| PR-AUC (random = 0.30) | 0.617 | **0.699** |
+| Brier score | 0.162 | **0.151** |
+| Cut-off chosen by cost | 0.12 | 0.15 |
+| Recall (bad loans caught) | 88% | 88% |
+| Precision | 36% | **41%** |
+| Approval rate | 26% | 36% |
+| Expected cost per applicant (approve-all = 1.500) | 0.650 | **0.555** |
+
+5-fold cross-validated ROC-AUC on all 1,000 applicants: 0.781 ± 0.023 (logistic) and
+0.791 ± 0.025 (XGBoost), so the result is stable. The test CI is wide because the test set is small.
+
+**Main drivers (SHAP):** checking-account balance, loan size per month, loan amount, loan length
+and credit history. Two patterns come from the data and may look surprising: applicants with
+**no checking account** had the fewest bad loans, and "critical account" applicants did better
+than "existing credits paid on time". The model repeats what the 1990s data shows.
+
+**Fairness (test set, XGBoost at its cut-off):**
+
+| Attribute | Disparate impact ratio | Note |
+|---|---|---|
+| Sex | 0.96 | Close (approval 34% women vs 36% men) |
+| Age band | **0.58** | **Fails the 0.80 rule.** Under-25s were approved 23% of the time vs 40% for ages 35–49. Part of this is real (under-25s had a 49% bad rate), but good young payers were also declined more often (FPR 65% vs about 50%). Only 39 under-25s are in the test set. |
+| Foreign worker | 0.70 | Not meaningful: only 6 test applicants are not foreign workers. |
+
+Lesson: the same pipeline can be fair on one market (Taiwan, all ratios above 0.80) and not on
+another. A real lender would need to look at the age gap before using this model.
+
+![Germany page](docs/screenshots/germany_desktop.png)
+![German ROC and PR](reports/figures/german_roc_pr_curves.png)
+![German fairness](reports/figures/german_fairness_by_group.png)
+
+---
+
+## 9. Limitations
 
 * The data comes from **one bank, in one country, in 2005**, during Taiwan's
   2005–2006 credit card debt crisis. Behaviour today, and in other markets,
@@ -283,7 +336,7 @@ What this shows:
 
 ---
 
-## 9. How to run
+## 10. How to run
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -293,7 +346,9 @@ brew install libomp
 
 python scripts/download_data.py      # ~5 MB, from UCI
 python scripts/train.py              # ~10 s: trains, evaluates, writes reports/ and models/
-pytest -q                            # 5 tests
+python scripts/download_german.py    # second market, ~30 KB
+python scripts/train_german.py       # ~30 s
+pytest -q                            # 12 tests
 streamlit run app/streamlit_app.py   # open http://localhost:8501
 ```
 
@@ -314,6 +369,8 @@ automatically.
 ```
 scripts/download_data.py   download + convert the UCI data
 scripts/train.py           end-to-end pipeline
+scripts/download_german.py second market: UCI German Credit
+scripts/train_german.py    German model, evaluation, SHAP, fairness
 src/creditrisk/
   config.py                paths, seed, costs, column lists
   data.py                  load, clean, split
@@ -323,10 +380,13 @@ src/creditrisk/
   explain.py               SHAP
   fairness.py              group metrics, disparate impact
   simple.py                six plain answers -> model inputs, plain-language reasons, what-ifs
+  german.py                German Credit: decoding, models, grouped SHAP, plain phrases
   eda.py, figures.py       charts
 app/streamlit_app.py       entry point: top navigation between the two pages
 app/home.py                simple risk check for non-technical users
+app/germany.py             personal loan check (German model)
 app/console.py             underwriter console (expert view)
+app/ui.py                  shared styles and icons
 reports/metrics.json       every number in this README
 reports/figures/           every chart in this README
 tests/                     unit tests
