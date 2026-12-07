@@ -1,13 +1,17 @@
-# Credit Card Default Risk Model
+# RiskLens: Credit Default Risk Model
 
-Predict which credit card clients will **miss next month's payment**, choose a
-decision threshold by **business cost**, explain each decision with **SHAP**,
-and **audit the model for bias**. It includes a small Streamlit app that scores
-one applicant.
+Predict which borrowers will **miss a payment**, choose a decision threshold by
+**business cost**, explain each decision with **SHAP**, and **audit the model for
+bias**, on two markets: credit cards in **Taiwan** (30,000 clients) and personal
+loans in **Germany** (1,000 applicants). It includes a Streamlit web app that anyone
+can use.
+
+**📄 Plain-language report (PDF, 20 pages): [docs/RiskLens_Report.pdf](docs/RiskLens_Report.pdf)**.
+Every result in simple words, with a glossary, for non-technical readers.
 
 <a href="https://credit-risk-model07.streamlit.app"><img alt="Open the live web app" src="https://static.streamlit.io/badges/streamlit_badge_black_white.svg" height="32"></a>
 
-**👉 Try it now: [credit-risk-model07.streamlit.app](https://credit-risk-model07.streamlit.app)**. Nothing to install: load an example client or type in 6 months of account history, and see the default risk, the decision and the main reasons.
+**👉 Try it now: [credit-risk-model07.streamlit.app](https://credit-risk-model07.streamlit.app)**. Nothing to install: answer six simple questions and see Low / Medium / High risk, the main reason, and what would change the result.
 
 **Code:** <https://github.com/vanjaritejas/credit-risk-model>
 
@@ -15,7 +19,7 @@ one applicant.
 
 The app has three pages (RiskLens is a fictional demo brand):
 
-1. **Check risk** (home), for anyone. Answer six plain questions (credit limit, usual bill, usual
+1. **Credit card · Taiwan** (home), for anyone. Answer six plain questions (credit limit, usual bill, usual
    payment, how last month's bill was paid, number of late payments, education). The app shows
    **Low / Medium / High risk** as "about N in 100 accounts like this miss next month's payment",
    gives one main reason, lists what raises and lowers the risk, and shows how the estimate would
@@ -320,14 +324,28 @@ another. A real lender would need to look at the age gap before using this model
 ![German ROC and PR](reports/figures/german_roc_pr_curves.png)
 ![German fairness](reports/figures/german_fairness_by_group.png)
 
+### Does more data help?
+
+![learning curve](reports/figures/learning_curve.png)
+
+Training on 5% to 100% of the Taiwan training rows and testing on the same 6,000 clients shows
+small gains: XGBoost ROC-AUC 0.768 (900 rows) → 0.782 (18,000 rows). The limit is the kind of
+information, not the number of rows.
+
 ---
 
 ## 9. Limitations
 
-* The data comes from **one bank, in one country, in 2005**, during Taiwan's
-  2005–2006 credit card debt crisis. Behaviour today, and in other markets,
-  is different (this is **distribution shift**). A real model must be
-  re-validated on current data and monitored over time.
+* Each model learned from **one bank**: Taiwan in 2005, during the 2005–2006
+  credit card debt crisis, and Germany before 1994. Behaviour today, and in
+  other markets, is different (this is **distribution shift**). A real model must
+  be re-validated on current data and monitored over time.
+* **More rows of the same data help only a little.** On the Taiwan model, 20×
+  more training rows (900 → 18,000) raised test ROC-AUC only from 0.768 to
+  0.782 (`scripts/learning_curve.py`). Richer information (income, credit bureau
+  data, longer history) would matter more.
+* The German test set is small (200 applicants), so its numbers are uncertain,
+  and its age fairness check fails (section 8).
 * This is a **behaviour score** for existing clients (it needs 6 months of
   history). It is not an application score for new clients.
 * The 5:1 cost ratio is an assumption, not a measured number.
@@ -348,6 +366,8 @@ python scripts/download_data.py      # ~5 MB, from UCI
 python scripts/train.py              # ~10 s: trains, evaluates, writes reports/ and models/
 python scripts/download_german.py    # second market, ~30 KB
 python scripts/train_german.py       # ~30 s
+python scripts/learning_curve.py     # does more data help? (~20 s)
+python scripts/build_report.py       # rebuilds docs/RiskLens_Report.pdf
 pytest -q                            # 12 tests
 streamlit run app/streamlit_app.py   # open http://localhost:8501
 ```
@@ -359,8 +379,9 @@ every time.
 
 **Live version: [credit-risk-model07.streamlit.app](https://credit-risk-model07.streamlit.app)** (free hosting; if nobody has used it for a while it can take about 30 seconds to wake up).
 
-The trained model (`models/credit_risk_bundle.joblib`, ~200 KB) is committed,
-so the app does not need the raw data. On share.streamlit.io choose this repo,
+The trained models (`models/credit_risk_bundle.joblib` and
+`models/german_bundle.joblib`) are committed, so the app does not need the raw
+data. On share.streamlit.io choose this repo,
 branch `main`, main file `app/streamlit_app.py`. It installs `requirements.txt`
 automatically.
 
@@ -371,6 +392,8 @@ scripts/download_data.py   download + convert the UCI data
 scripts/train.py           end-to-end pipeline
 scripts/download_german.py second market: UCI German Credit
 scripts/train_german.py    German model, evaluation, SHAP, fairness
+scripts/learning_curve.py  accuracy vs amount of training data
+scripts/build_report.py    builds the plain-language PDF report
 src/creditrisk/
   config.py                paths, seed, costs, column lists
   data.py                  load, clean, split
@@ -389,6 +412,7 @@ app/console.py             underwriter console (expert view)
 app/ui.py                  shared styles and icons
 reports/metrics.json       every number in this README
 reports/figures/           every chart in this README
+docs/RiskLens_Report.pdf   plain-language report for non-technical readers
 tests/                     unit tests
 ```
 

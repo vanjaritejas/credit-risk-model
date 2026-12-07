@@ -230,4 +230,4 @@ with st.expander("Technical details (for data people)"):
 
 show("""<div class="rl-foot">RiskLens is a portfolio demo, not a real lender. Data: UCI Machine Learning Repository,
 “Statlog (German Credit Data)”, Hofmann (1994), CC BY 4.0. Estimates are not credit decisions or financial advice.
-<a href="https://github.com/vanjaritejas/credit-risk-model" target="_blank">Source code</a></div>""")
+<a href="https://github.com/vanjaritejas/credit-risk-model/blob/main/docs/RiskLens_Report.pdf" target="_blank">Full report (PDF, plain language)</a> · <a href="https://github.com/vanjaritejas/credit-risk-model" target="_blank">Source code</a></div>""")
